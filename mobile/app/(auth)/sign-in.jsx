@@ -93,7 +93,7 @@ const SignInScreen = () => {
             </View>
 
           {/* PASSWORD INPUT */}
-           <View style={authStyles.inputContainer}>
+          <View style={authStyles.inputContainer}>
             <TextInput
             style={authStyles.textInput}
             placeholder='Enter Password'
