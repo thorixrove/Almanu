@@ -58,23 +58,38 @@ export const homeStyles = StyleSheet.create({
     justifyContent: "space-between",
     padding: 20,
   },
+
+
+
   featuredBadge: {
+    position: "absolute",
+    top: 16,
+    left: 16,
     backgroundColor: COLORS.primary,
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 20,
-    alignSelf: "flex-start",
+    zIndex: 2,
   },
   featuredBadgeText: {
     color: COLORS.white,
     fontSize: 12,
     fontWeight: "600",
   },
+  featuredGradient: {
+    position: "absolute",
+    bottom: 0,
+    left: 0,
+    right: 0,
+    paddingHorizontal: 20,
+    paddingBottom: 20,
+    paddingTop: 70,
+  },
   featuredContent: {
     justifyContent: "flex-end",
   },
   featuredTitle: {
-    fontSize: 24,
+    fontSize: 23,
     fontWeight: "800",
     color: COLORS.white,
     marginBottom: 12,
@@ -82,6 +97,9 @@ export const homeStyles = StyleSheet.create({
     textShadowOffset: { width: 0, height: 2 },
     textShadowRadius: 4,
   },
+
+
+
   featuredMeta: {
     flexDirection: "row",
     gap: 16,
