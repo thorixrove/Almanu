@@ -1,16 +1,10 @@
-import { useAuth } from '@clerk/clerk-expo'
-import { Redirect, Stack } from 'expo-router'
+import { Redirect, Stack } from "expo-router";
+import { useAuth } from "@clerk/clerk-expo";
 
 export default function AuthRoutesLayout() {
-  const { isSignedIn, isLoaded } = useAuth()
+  const { isSignedIn } = useAuth();
 
-  if (!isLoaded) {
-    return null
-  }
+  if (isSignedIn) return <Redirect href={"/"} />;
 
-  if (isSignedIn) {
-    return <Redirect href={'/'} />
-  }
-
-  return <Stack screenOptions={{ headerShown: false}} />
+  return <Stack screenOptions={{ headerShown: false }} />;
 }

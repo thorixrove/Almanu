@@ -31,7 +31,7 @@ export const authStyles = StyleSheet.create({
     fontWeight: "bold",
     color: COLORS.text,
     textAlign: "center",
-    marginBottom: 30,
+    marginBottom: 0,
   },
   subtitle: {
     fontSize: 16,
