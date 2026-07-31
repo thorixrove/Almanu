@@ -31,7 +31,7 @@ export const authStyles = StyleSheet.create({
     fontWeight: "bold",
     color: COLORS.text,
     textAlign: "center",
-    marginBottom: 0,
+    marginBottom: 20,
   },
   subtitle: {
     fontSize: 16,
@@ -66,7 +66,7 @@ export const authStyles = StyleSheet.create({
     backgroundColor: COLORS.primary,
     paddingVertical: 18,
     borderRadius: 12,
-    marginTop: 20,
+    marginTop: 10,
     marginBottom: 30,
   },
   buttonDisabled: {
