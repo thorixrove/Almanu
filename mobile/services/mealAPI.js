@@ -1,7 +1,7 @@
 
 const BASE_URL = "https://www.themealdb.com/api/json/v1/1";
 
-export const MealApi = {
+export const MealAPI  = {
     // Pancarian makanan berdasarkan nama
     searchMealsByName: async (query) => {
     try {
@@ -43,7 +43,7 @@ export const MealApi = {
         try {
             const promise = Array(count)
             .fill()
-            .map(() => MealApi.getRandomMeal())
+            .map(() => MealAPI .getRandomMeal())
             const meals = await Promise.all(promise)
             return meals.filter((meal) => meal !== null)
         } catch (error) {
@@ -67,7 +67,7 @@ export const MealApi = {
     // Pengarsiran berdasarkan komposisi utama
     filterByIngredients: async (ingredients) => {
         try {
-            const response = await fetch(`${BASE_URL}/filter.php?i=${encodeURIComponent(ingredient)}`)
+            const response = await fetch(`${BASE_URL}/filter.php?i=${encodeURIComponent(ingredients)}`)
             const data = await response.json()
             return data.meals || []
         } catch (error) {

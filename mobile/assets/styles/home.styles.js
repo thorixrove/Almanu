@@ -10,7 +10,7 @@ export const homeStyles = StyleSheet.create({
     backgroundColor: COLORS.background,
   },
   scrollContent: {
-    paddingBottom: 32,
+    paddingBottom: 140,
   },
   welcomeSection: {
     paddingHorizontal: 20,

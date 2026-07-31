@@ -1,7 +1,7 @@
 import { View, Text, ScrollView, TouchableOpacity, FlatList, RefreshControl } from 'react-native'
 import { useEffect, useState } from 'react'
 import {useRouter} from "expo-router"
-import { MealApi } from '../../services/mealAPI'
+import { MealAPI  } from '../../services/mealAPI'
 import {homeStyles} from "../../assets/styles/home.styles"
 import {Image, ImageBackground} from 'expo-image'
 import { LinearGradient } from 'expo-linear-gradient'
@@ -28,15 +28,15 @@ const HomeScreen = () => {
       setLoading(true)
 
       const [apiCategories, randomMeals, featuredMeal] = await Promise.all([
-        MealApi.getCategories(),
-        MealApi.getRandomMeals(12),
-        MealApi.getRandomMeal(),
+        MealAPI .getCategories(),
+        MealAPI .getRandomMeals(12),
+        MealAPI .getRandomMeal(),
       ]);
 
       const transformedCategories = apiCategories.map((cat, index) => ({
         id: index + 1,
         name: cat.strCategory,
-        Image: cat.strCategoryThumb,
+        image: cat.strCategoryThumb,
         description: cat.strCategoryDescription,
       }))
 
@@ -44,12 +44,12 @@ const HomeScreen = () => {
 
       if (!selectedCategory) setSelectedCategory(transformedCategories[0].name)
         const transformedMeals = randomMeals
-      .map((meal) => MealApi.transformMealData(meal))
+      .map((meal) => MealAPI .transformMealData(meal))
       .filter((meal) => meal !== null)
 
       setRecipes(transformedMeals)
 
-      const transformedFeatured = MealApi.transformMealData(featuredMeal)
+      const transformedFeatured = MealAPI .transformMealData(featuredMeal)
       setFeaturedRecipe(transformedFeatured)
     } catch (error) {
       console.log("Error saat loading data", error)
@@ -61,9 +61,9 @@ const HomeScreen = () => {
 
   const loadCategoryData = async (category) => {
     try {
-      const meals = await MealApi.filterByCategory(category)
+      const meals = await MealAPI .filterByCategory(category)
       const transformedMeals = meals
-      .map((meal) => MealApi.transformMealData(meal))
+      .map((meal) => MealAPI .transformMealData(meal))
       .filter((meal) => meal !== null)
       setRecipes(transformedMeals)
     } catch (error) {

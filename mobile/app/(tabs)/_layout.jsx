@@ -45,7 +45,7 @@ const TabsLayout = () => {
       <Tabs.Screen
         name="index"
         options={{
-          title: "Recipes",
+          title: "Resep",
           tabBarIcon: ({ color, size }) => (
             <Ionicons name="restaurant" size={size ?? 18} color={color} />
           ),
@@ -54,7 +54,7 @@ const TabsLayout = () => {
       <Tabs.Screen
         name="search"
         options={{
-          title: "Search",
+          title: "Pencarian",
           tabBarIcon: ({ color, size }) => (
             <Ionicons name="search" size={size ?? 18} color={color} />
           ),
