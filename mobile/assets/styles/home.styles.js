@@ -10,7 +10,7 @@ export const homeStyles = StyleSheet.create({
     backgroundColor: COLORS.background,
   },
   scrollContent: {
-    paddingBottom: 140,
+    paddingBottom: 32,
   },
   welcomeSection: {
     paddingHorizontal: 20,
@@ -127,9 +127,10 @@ export const homeStyles = StyleSheet.create({
     color: COLORS.text,
     letterSpacing: -0.5,
   },
-  recipesGrid: {
-    gap: 16,
-  },
+recipesGrid: {
+  gap: 16,
+  paddingBottom: 80,   // <- tambahin ini
+},
   row: {
     justifyContent: "space-between",
     gap: 16,

@@ -74,9 +74,10 @@ export const favoritesStyles = StyleSheet.create({
     marginTop: 24,
     paddingBottom: 32,
   },
-  recipesGrid: {
-    gap: 16,
-  },
+recipesGrid: {
+  gap: 16,
+  paddingBottom: 80,   // <- tambahin ini
+},
   row: {
     justifyContent: "space-between",
   },

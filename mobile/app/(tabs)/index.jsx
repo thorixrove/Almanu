@@ -88,7 +88,7 @@ const HomeScreen = () => {
     loadData()
   }, [])
 
-  if (loading && !refreshing) return <LoadingSpinner message="Loading delicions recipes..." />
+  if (loading && !refreshing) return <LoadingSpinner message="Loading resep favorite..." />
 
   return (
     <View style={homeStyles.container}>
@@ -145,7 +145,7 @@ const HomeScreen = () => {
               >
                 {/* Badge - berdiri sendiri di pojok kiri atas */}
                 <View style={homeStyles.featuredBadge}>
-                  <Text style={homeStyles.featuredBadgeText}>Featured</Text>
+                  <Text style={homeStyles.featuredBadgeText}>Unggulan</Text>
                 </View>
 
                 {/* Gradient - hanya menutupi bagian bawah gambar */}

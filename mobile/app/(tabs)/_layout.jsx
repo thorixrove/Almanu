@@ -63,7 +63,7 @@ const TabsLayout = () => {
       <Tabs.Screen
         name="favorites"
         options={{
-          title: "Favorites",
+          title: "Favorite",
           tabBarIcon: ({ color, size }) => (
             <Ionicons name="heart" size={size ?? 18} color={color} />
           ),

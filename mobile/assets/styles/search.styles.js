@@ -100,10 +100,10 @@ export const searchStyles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
   },
-  recipesGrid: {
-    gap: 16,
-    paddingBottom: 32,
-  },
+recipesGrid: {
+  gap: 16,
+  paddingBottom: 110,   // <- tambahin ini
+},
   row: {
     justifyContent: "space-between",
   },

@@ -168,7 +168,7 @@ export const recipeDetailStyles = StyleSheet.create({
     fontWeight: "600",
   },
   videoCard: {
-    height: 220,
+    height: 190,
     borderRadius: 20,
     overflow: "hidden",
     backgroundColor: COLORS.card,
@@ -178,8 +178,16 @@ export const recipeDetailStyles = StyleSheet.create({
     shadowRadius: 8,
     elevation: 4,
   },
-  webview: {
+  youtubePlaceholder: {
     flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "#000",
+  },
+  youtubePlaceholderText: {
+    color: COLORS.white,
+    marginTop: 12,
+    fontWeight: "600",
   },
   ingredientsGrid: {
     gap: 12,
@@ -279,15 +287,12 @@ export const recipeDetailStyles = StyleSheet.create({
     overflow: "hidden",
     shadowColor: COLORS.shadow,
     shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.2,
-    shadowRadius: 8,
-    elevation: 4,
   },
   buttonGradient: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    paddingVertical: 16,
+    paddingVertical: 15,
     gap: 10,
   },
   buttonText: {

@@ -1,0 +1,380 @@
+import { View, Text, Alert, ScrollView, TouchableOpacity, Linking } from 'react-native'
+import { API_URL } from '../../constants/api'
+import {MealAPI} from "../../services/mealAPI"
+import LoadingSpinner from '../../components/LoadingSpinner'
+import {Image} from "expo-image"
+
+import {recipeDetailStyles} from "../../assets/styles/recipe-detail.styles"
+import {LinearGradient} from "expo-linear-gradient"
+import {COLORS} from "../../constants/colors"
+
+import { Ionicons } from '@expo/vector-icons'
+import { useLocalSearchParams, useRouter } from 'expo-router'
+import { useEffect, useState } from 'react'
+import { useUser } from '@clerk/clerk-expo'
+import { translateArrayToIndonesian } from '../../utils/translate'
+
+
+
+const RecipeDetailScreen = () => {
+    const { id: recipeId} = useLocalSearchParams()
+    const router = useRouter()
+    const [recipe, setRecipe] = useState(null)
+    const [loading, setLoading] = useState(true)
+    const [isSaved, setIsSaved] = useState(false)
+    const [isSaving, setIsSaving] = useState(false)
+    const { user} = useUser()
+    const userId = user?.id
+
+    // State buka/tutup tiap section (default tertutup)
+    const [showVideo, setShowVideo] = useState(false)
+    const [showIngredients, setShowIngredients] = useState(false)
+    const [showInstructions, setShowInstructions] = useState(false)
+    const [translating, setTranslating] = useState(false)
+
+
+    useEffect(() => {
+        const checkIfSaved = async () => {
+            try {
+                const response = await fetch(`${API_URL}/favorites/${userId}`)
+                const favorites = await response.json()
+                const isRecipeSaved  = favorites.some((fav) => fav.recipeId === parseInt(recipeId))
+                setIsSaved(isRecipeSaved)
+             } catch (error) {
+                console.error("Error check apabila resep sudah disimpan", error)
+            }
+        }
+
+        const loadRecipeDetail = async () => {
+            setLoading(true)
+            try {
+                const mealData = await MealAPI.getMealBgId(recipeId)
+                if (mealData) {
+                    const transformedRecipe = MealAPI.transformMealData(mealData)
+
+                    const recipeWithVideo = {
+                        ...transformedRecipe,
+                         youtubeUrl: mealData.strYoutube || null,
+                    }
+
+                    // Tampilkan dulu versi Bahasa Inggris biar user nggak nunggu lama
+                    setRecipe(recipeWithVideo)
+                    setLoading(false)
+
+                    // Lalu translate komposisi & instruksi ke Bahasa Indonesia di background
+                    setTranslating(true)
+                    try {
+                        const [translatedIngredients, translatedInstructions] = await Promise.all([
+                            translateArrayToIndonesian(recipeWithVideo.ingredients),
+                            translateArrayToIndonesian(recipeWithVideo.instructions),
+                        ])
+
+                        setRecipe((prev) => ({
+                            ...prev,
+                            ingredients: translatedIngredients,
+                            instructions: translatedInstructions,
+                        }))
+                    } catch (translateError) {
+                        console.error("Error saat translate resep", translateError)
+                    } finally {
+                        setTranslating(false)
+                    }
+                } else {
+                    setLoading(false)
+                }
+            } catch (error) {
+                console.error("Error ketika loadinng detail resep", error)
+                setLoading(false)
+            }
+        }
+
+
+        checkIfSaved()
+        loadRecipeDetail()
+    }, [recipeId, userId])
+
+    const handleToggleSave = async () => {
+        setIsSaving(true)
+
+
+        try {
+            if (isSaved) {
+                // Hilangkan dari favorite
+
+                const response = await fetch(`${API_URL}/favorites/${userId}/${recipeId}`, {
+                    method: "DELETE",
+                })
+                if (!response.ok) throw new Error("Gagal menghapus resep")
+
+                    setIsSaved(false)
+            } else {
+                //Massukkan ke dalam favorite
+
+                const response  = await fetch (`${API_URL}/favorites`, {
+                    method: "POST",
+                    headers: {
+                         "Content-Type": "application/json",
+                    },
+                    body: JSON.stringify({
+                        userId,
+                        recipeId: parseInt(recipeId),
+                        title: recipe.title,
+                        image: recipe.image,
+                        cookTime: recipe.cookTime,
+                        servings: recipe.servings,
+                    }),
+                })
+
+                if (!response.ok) throw new Error("Gagal menyimoan resep")
+                    setIsSaved(true)
+            }
+        } catch (error) {
+            console.error("Gagal menyimpan status penyimpanan resep", error)
+            Alert.alert("Error", `Terjadi kesalahan. Mohon coba lagi.`)
+        } finally {
+            setIsSaving(false)
+        }
+    }
+
+     if (loading) return <LoadingSpinner message="Loading recipe details..." />;
+  
+
+      return(
+            <View style={recipeDetailStyles.container}>
+      <ScrollView>
+      
+        {/* HEADER */}
+        <View style={recipeDetailStyles.headerContainer}>
+          <View style={recipeDetailStyles.imageContainer}>
+            <Image
+              source={{ uri: recipe.image }}
+              style={recipeDetailStyles.headerImage}
+              contentFit="cover"
+            />
+          </View>
+
+          <LinearGradient
+            colors={["transparent", "rgba(0,0,0,0.5)", "rgba(0,0,0,0.9)"]}
+            style={recipeDetailStyles.gradientOverlay}
+          />
+
+          <View style={recipeDetailStyles.floatingButtons}>
+            <TouchableOpacity
+              style={recipeDetailStyles.floatingButton}
+              onPress={() => router.back()}
+            >
+              <Ionicons name="arrow-back" size={24} color={COLORS.white} />
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={[
+                recipeDetailStyles.floatingButton,
+                { backgroundColor: isSaving ? COLORS.gray : COLORS.primary },
+              ]}
+              onPress={handleToggleSave}
+              disabled={isSaving}
+            >
+              <Ionicons
+                name={isSaving ? "hourglass" : isSaved ? "bookmark" : "bookmark-outline"}
+                size={24}
+                color={COLORS.white}
+              />
+            </TouchableOpacity>
+          </View>
+
+          {/* Title Section */}
+          <View style={recipeDetailStyles.titleSection}>
+            <View style={recipeDetailStyles.categoryBadge}>
+              <Text style={recipeDetailStyles.categoryText}>{recipe.category}</Text>
+            </View>
+            <Text style={recipeDetailStyles.recipeTitle}>{recipe.title}</Text>
+            {recipe.area && (
+              <View style={recipeDetailStyles.locationRow}>
+                <Ionicons name="location" size={16} color={COLORS.white} />
+                <Text style={recipeDetailStyles.locationText}>{recipe.area} Cuisine</Text>
+              </View>
+            )}
+          </View>
+        </View>
+
+        <View style={recipeDetailStyles.contentSection}>
+          {/* QUICK STATS */}
+          <View style={recipeDetailStyles.statsContainer}>
+            <View style={recipeDetailStyles.statCard}>
+              <LinearGradient
+                colors={["#FF6B6B", "#FF8E53"]}
+                style={recipeDetailStyles.statIconContainer}
+              >
+                <Ionicons name="time" size={20} color={COLORS.white} />
+              </LinearGradient>
+              <Text style={recipeDetailStyles.statValue}>{recipe.cookTime}</Text>
+              <Text style={recipeDetailStyles.statLabel}>Waktu persiapan</Text>
+            </View>
+
+            <View style={recipeDetailStyles.statCard}>
+              <LinearGradient
+                colors={["#4ECDC4", "#44A08D"]}
+                style={recipeDetailStyles.statIconContainer}
+              >
+                <Ionicons name="people" size={20} color={COLORS.white} />
+              </LinearGradient>
+              <Text style={recipeDetailStyles.statValue}>{recipe.servings}</Text>
+              <Text style={recipeDetailStyles.statLabel}>Porsi</Text>
+            </View>
+          </View>
+
+          {recipe.youtubeUrl && (
+            <View style={recipeDetailStyles.sectionContainer}>
+              <TouchableOpacity
+                style={recipeDetailStyles.sectionTitleRow}
+                onPress={() => setShowVideo(!showVideo)}
+                activeOpacity={0.7}
+              >
+                <LinearGradient
+                  colors={["#FF0000", "#CC0000"]}
+                  style={recipeDetailStyles.sectionIcon}
+                >
+                  <Ionicons name="play" size={16} color={COLORS.white} />
+                </LinearGradient>
+
+                <Text style={recipeDetailStyles.sectionTitle}>Video Tutorial</Text>
+
+                <Ionicons
+                  name={showVideo ? "chevron-up" : "chevron-down"}
+                  size={22}
+                  color={COLORS.textLight}
+                />
+              </TouchableOpacity>
+
+              {showVideo && (
+                <TouchableOpacity
+                  style={recipeDetailStyles.videoCard}
+                  onPress={() => Linking.openURL(recipe.youtubeUrl)}
+                  activeOpacity={0.8}
+                >
+                  <View style={recipeDetailStyles.youtubePlaceholder}>
+                    <Ionicons name="logo-youtube" size={48} color="#FF0000" />
+                    <Text style={recipeDetailStyles.youtubePlaceholderText}>
+                      Tonton di YouTube
+                    </Text>
+                  </View>
+                </TouchableOpacity>
+              )}
+            </View>
+          )}
+
+          {/* INGREDIENTS SECTION */}
+          <View style={recipeDetailStyles.sectionContainer}>
+            <TouchableOpacity
+              style={recipeDetailStyles.sectionTitleRow}
+              onPress={() => setShowIngredients(!showIngredients)}
+              activeOpacity={0.7}
+            >
+              <LinearGradient
+                colors={[COLORS.primary, COLORS.primary + "80"]}
+                style={recipeDetailStyles.sectionIcon}
+              >
+                <Ionicons name="list" size={16} color={COLORS.white} />
+              </LinearGradient>
+              <Text style={recipeDetailStyles.sectionTitle}>Komposisi</Text>
+              <View style={recipeDetailStyles.countBadge}>
+                <Text style={recipeDetailStyles.countText}>{recipe.ingredients.length}</Text>
+              </View>
+              <Ionicons
+                name={showIngredients ? "chevron-up" : "chevron-down"}
+                size={22}
+                color={COLORS.textLight}
+                style={{ marginLeft: 8 }}
+              />
+            </TouchableOpacity>
+
+            {showIngredients && (
+              <View style={recipeDetailStyles.ingredientsGrid}>
+                {recipe.ingredients.map((ingredient, index) => (
+                  <View key={index} style={recipeDetailStyles.ingredientCard}>
+                    <View style={recipeDetailStyles.ingredientNumber}>
+                      <Text style={recipeDetailStyles.ingredientNumberText}>{index + 1}</Text>
+                    </View>
+                    <Text style={recipeDetailStyles.ingredientText}>{ingredient}</Text>
+                    <View style={recipeDetailStyles.ingredientCheck}>
+                      <Ionicons name="checkmark-circle-outline" size={20} color={COLORS.textLight} />
+                    </View>
+                  </View>
+                ))}
+              </View>
+            )}
+          </View>
+
+          {/* INSTRUCTIONS SECTION */}
+          <View style={recipeDetailStyles.sectionContainer}>
+            <TouchableOpacity
+              style={recipeDetailStyles.sectionTitleRow}
+              onPress={() => setShowInstructions(!showInstructions)}
+              activeOpacity={0.7}
+            >
+              <LinearGradient
+                colors={["#9C27B0", "#673AB7"]}
+                style={recipeDetailStyles.sectionIcon}
+              >
+                <Ionicons name="book" size={16} color={COLORS.white} />
+              </LinearGradient>
+              <Text style={recipeDetailStyles.sectionTitle}>Instruksi</Text>
+              <View style={recipeDetailStyles.countBadge}>
+                <Text style={recipeDetailStyles.countText}>{recipe.instructions.length}</Text>
+              </View>
+              <Ionicons
+                name={showInstructions ? "chevron-up" : "chevron-down"}
+                size={22}
+                color={COLORS.textLight}
+                style={{ marginLeft: 8 }}
+              />
+            </TouchableOpacity>
+
+            {showInstructions && (
+              <View style={recipeDetailStyles.instructionsContainer}>
+                {recipe.instructions.map((instruction, index) => (
+                  <View key={index} style={recipeDetailStyles.instructionCard}>
+                    <LinearGradient
+                      colors={[COLORS.primary, COLORS.primary + "CC"]}
+                      style={recipeDetailStyles.stepIndicator}
+                    >
+                      <Text style={recipeDetailStyles.stepNumber}>{index + 1}</Text>
+                    </LinearGradient>
+                    <View style={recipeDetailStyles.instructionContent}>
+                      <Text style={recipeDetailStyles.instructionText}>{instruction}</Text>
+                      <View style={recipeDetailStyles.instructionFooter}>
+                        <Text style={recipeDetailStyles.stepLabel}>Step {index + 1}</Text>
+                        <TouchableOpacity style={recipeDetailStyles.completeButton}>
+                          <Ionicons name="checkmark" size={16} color={COLORS.primary} />
+                        </TouchableOpacity>
+                      </View>
+                    </View>
+                  </View>
+                ))}
+              </View>
+            )}
+          </View>
+
+          <TouchableOpacity
+            style={recipeDetailStyles.primaryButton}
+            onPress={handleToggleSave}
+            disabled={isSaving}
+          >
+            <LinearGradient
+              colors={[COLORS.primary, COLORS.primary + "CC"]}
+              style={recipeDetailStyles.buttonGradient}
+            >
+              <Ionicons name="star" size={20} color={COLORS.white} />
+              <Text style={recipeDetailStyles.buttonText}>
+                {isSaved ? "Remove from Favorites" : "Tambah ke favorite"}
+              </Text>
+            </LinearGradient>
+          </TouchableOpacity>
+        </View>
+      </ScrollView>
+    </View>
+      )
+}
+
+
+export default RecipeDetailScreen

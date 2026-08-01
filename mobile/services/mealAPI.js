@@ -1,7 +1,6 @@
-
 const BASE_URL = "https://www.themealdb.com/api/json/v1/1";
 
-export const MealAPI  = {
+export const MealAPI = {
     // Pancarian makanan berdasarkan nama
     searchMealsByName: async (query) => {
     try {
@@ -43,7 +42,7 @@ export const MealAPI  = {
         try {
             const promise = Array(count)
             .fill()
-            .map(() => MealAPI .getRandomMeal())
+            .map(() => MealAPI.getRandomMeal())
             const meals = await Promise.all(promise)
             return meals.filter((meal) => meal !== null)
         } catch (error) {
@@ -67,7 +66,7 @@ export const MealAPI  = {
     // Pengarsiran berdasarkan komposisi utama
     filterByIngredients: async (ingredients) => {
         try {
-            const response = await fetch(`${BASE_URL}/filter.php?i=${encodeURIComponent(ingredients)}`)
+            const response = await fetch(`${BASE_URL}/filter.php?i=${encodeURIComponent(ingredient)}`)
             const data = await response.json()
             return data.meals || []
         } catch (error) {
@@ -95,7 +94,7 @@ export const MealAPI  = {
         // Extrak komposisi dari meal object
         const ingredients = []
         for (let i = 1; i <= 20; i++) {
-            const  ingredient = meal[`strIngredients${i}`]
+            const  ingredient = meal[`strIngredient${i}`]
             const measure = meal[`strMeasure${i}`]
             if (ingredient && ingredient.trim()) {
                 const measureText = measure && measure.trim() ? `${measure.trim()} ` : ""
@@ -105,7 +104,12 @@ export const MealAPI  = {
 
         // extract instructions
         const instructions = meal.strInstructions
-        ? meal.strInstructions.split(/\r?\n/).filter((step) => step.trim())
+        ? meal.strInstructions
+            .split(/\r?\n/)
+            .map((step) => step.trim())
+            .filter((step) => step.length > 0)
+            // buang baris yang cuma heading "STEP 1", "Step 2." dst tanpa isi instruksi
+            .filter((step) => !/^step\s*\d+\.?$/i.test(step))
         : []
 
         return{
@@ -125,4 +129,3 @@ export const MealAPI  = {
         }
     },
 }
-
